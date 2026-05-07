@@ -3,9 +3,10 @@ import logging
 import os
 from typing import Any, Dict, List, Union
 
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+
+from ..utils.llm_factory import create_llm
 
 from ..classes import ResearchState
 from ..classes.state import job_status
@@ -24,16 +25,10 @@ class Briefing:
     
     def __init__(self) -> None:
         self.max_doc_length = 8000  # Maximum document content length
-        gemini_key = os.getenv("GEMINI_API_KEY")
-        if not gemini_key:
-            raise ValueError("GEMINI_API_KEY environment variable is not set")
-        
-        # Configure LangChain ChatGoogleGenerativeAI
-        self.llm = ChatGoogleGenerativeAI(
-            model="gemini-2.5-flash",
+        self.llm = create_llm(
+            default_model="gemini-2.5-flash",
+            default_provider="google",
             temperature=0,
-            google_api_key=gemini_key,
-            max_retries=0
         )
 
     def _get_category_prompt(self, category: str) -> str:

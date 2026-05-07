@@ -3,9 +3,10 @@ import os
 from typing import Dict
 
 from langchain_core.messages import AIMessage
-from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+
+from ..utils.llm_factory import create_llm
 
 from ..classes import ResearchState
 from ..classes.state import job_status
@@ -23,16 +24,11 @@ class Editor:
     """Compiles individual section briefings into a cohesive final report."""
     
     def __init__(self) -> None:
-        openai_key = os.getenv("OPENAI_API_KEY")
-        if not openai_key:
-            raise ValueError("OPENAI_API_KEY environment variable is not set")
-        
-        # Configure LangChain ChatOpenAI
-        self.llm = ChatOpenAI(
-            model="gpt-4o",
+        self.llm = create_llm(
+            default_model="gpt-4o",
+            default_provider="openai",
             temperature=0,
             streaming=True,
-            api_key=openai_key
         )
         
         # Initialize context dictionary
